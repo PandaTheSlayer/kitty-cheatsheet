@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitty Cheatsheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg:       #001100;
+    --bg2:      #001a00;
+    --bg3:      #002200;
+    --green:    #00bb00;
+    --bright:   #00ff00;
+    --dim:      #007700;
+    --dimmer:   #004400;
+    --cyan:     #005500;
+    --glow:     rgba(0, 187, 0, 0.15);
+    --glow2:    rgba(0, 255, 0, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 32px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Scanlines */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* CRT vignette */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--dimmer);
+    padding-bottom: 20px;
+  }
+
+  .logo {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    color: var(--bright);
+    text-shadow: 0 0 20px var(--bright), 0 0 40px rgba(0,255,0,0.4);
+    letter-spacing: 2px;
+  }
+
+  .logo span {
+    color: var(--dim);
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .section {
+    background: var(--bg2);
+    border: 1px solid var(--dimmer);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .section:hover {
+    border-color: var(--dim);
+    box-shadow: 0 0 20px var(--glow2);
+  }
+
+  .section-header {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--dimmer);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-header .icon {
+    color: var(--bright);
+    font-size: 13px;
+    text-shadow: 0 0 8px var(--bright);
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bright);
+    text-shadow: 0 0 10px rgba(0,255,0,0.5);
+  }
+
+  .bindings {
+    padding: 12px 0;
+  }
+
+  .binding {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    gap: 12px;
+    transition: background 0.15s;
+  }
+
+  .binding:hover {
+    background: var(--glow2);
+  }
+
+  .keys {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg3);
+    border: 1px solid var(--dim);
+    border-bottom: 2px solid var(--dim);
+    color: var(--bright);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    text-shadow: 0 0 6px rgba(0,255,0,0.6);
+    box-shadow: 0 0 8px rgba(0,187,0,0.1);
+  }
+
+  .key.mod {
+    color: var(--bright);
+    border-color: var(--dim);
+    border-bottom-color: var(--dim);
+    font-size: 11px;
+    text-shadow: 0 0 6px rgba(0,255,0,0.6);
+  }
+
+  .plus {
+    color: var(--dimmer);
+    font-size: 10px;
+    align-self: center;
+  }
+
+  .then {
+    color: var(--dim);
+    font-size: 10px;
+    align-self: center;
+    letter-spacing: 1px;
+  }
+
+  .desc {
+    font-size: 12px;
+    color: var(--green);
+    text-align: right;
+    flex: 1;
+  }
+
+  .binding:hover .desc {
+    color: var(--bright);
+  }
+
+  .separator {
+    height: 1px;
+    background: var(--dimmer);
+    margin: 4px 16px;
+    opacity: 0.5;
+  }
+
+  .note {
+    font-size: 9px;
+    color: var(--dimmer);
+    padding: 4px 16px 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .prompt {
+    font-size: 10px;
+    color: var(--dimmer);
+    padding: 16px 32px 0;
+    letter-spacing: 1px;
+  }
+
+  .prompt::before { content: '$ '; color: var(--dim); }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    body { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KITTY<span>.conf</span></div>
+  <div class="subtitle">keybindings cheatsheet</div>
+</header>
+
+<div class="grid">
+
+  <!-- Copy / Paste -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⎘</span>
+      <span class="section-title">Copy / Paste</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key">C</span>
+        </div>
+        <span class="desc">Copy to clipboard</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key">V</span>
+        </div>
+        <span class="desc">Paste from clipboard</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">C</span>
+        </div>
+        <span class="desc">Send ^C (SIGINT)</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">V</span>
+        </div>
+        <span class="desc">Send ^V (literal)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⬜</span>
+      <span class="section-title">Tabs</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">T</span>
+        </div>
+        <span class="desc">New tab</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">W</span>
+        </div>
+        <span class="desc">Close tab</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">]</span>
+        </div>
+        <span class="desc">Next tab</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">[</span>
+        </div>
+        <span class="desc">Previous tab</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">R</span>
+        </div>
+        <span class="desc">Rename tab</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splits -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⊞</span>
+      <span class="section-title">Splits</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">E</span>
+        </div>
+        <span class="desc">Split horizontal</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">-</span>
+        </div>
+        <span class="desc">Split vertical</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">Q</span>
+        </div>
+        <span class="desc">Close split</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">S</span>
+        </div>
+        <span class="desc">Swap split</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">D</span>
+        </div>
+        <span class="desc">Detach to tab</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">Z</span>
+        </div>
+        <span class="desc">Zoom split (toggle)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⌗</span>
+      <span class="section-title">Navigation</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">H</span>
+        </div>
+        <span class="desc">Focus left</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">L</span>
+        </div>
+        <span class="desc">Focus right</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">K</span>
+        </div>
+        <span class="desc">Focus up</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">J</span>
+        </div>
+        <span class="desc">Focus down</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">F</span>
+        </div>
+        <span class="desc">Pick split by number</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resize -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⤢</span>
+      <span class="section-title">Resize</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">→</span>
+        </div>
+        <span class="desc">Grow right</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">←</span>
+        </div>
+        <span class="desc">Grow left</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">↑</span>
+        </div>
+        <span class="desc">Grow up</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">↓</span>
+        </div>
+        <span class="desc">Grow down</span>
+      </div>
+    </div>
+    <div class="note">Uses resize_direction.py kitten (step: 3)</div>
+  </div>
+
+  <!-- Font Size -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⊕</span>
+      <span class="section-title">Font Size</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key">=</span>
+        </div>
+        <span class="desc">Increase font size</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key">-</span>
+        </div>
+        <span class="desc">Decrease font size</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key">0</span>
+        </div>
+        <span class="desc">Reset font size</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hints -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">🔍</span>
+      <span class="section-title">Hints</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">P</span>
+          <span class="then">then</span>
+          <span class="key">F</span>
+        </div>
+        <span class="desc">Open URL</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">P</span>
+          <span class="then">then</span>
+          <span class="key">P</span>
+        </div>
+        <span class="desc">Copy file path</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">P</span>
+          <span class="then">then</span>
+          <span class="key">H</span>
+        </div>
+        <span class="desc">Copy git hash</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key mod">Ctrl</span><span class="plus">+</span><span class="key mod">Shift</span><span class="plus">+</span><span class="key">P</span>
+          <span class="then">then</span>
+          <span class="key">W</span>
+        </div>
+        <span class="desc">Copy word</span>
+      </div>
+    </div>
+    <div class="note">Multi-key sequences — press prefix, release, then key</div>
+  </div>
+
+  <!-- Config -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">↺</span>
+      <span class="section-title">Config</span>
+    </div>
+    <div class="bindings">
+      <div class="binding">
+        <div class="keys">
+          <span class="key">splits</span><span class="plus">,</span><span class="key">stack</span>
+        </div>
+        <span class="desc">Enabled layouts</span>
+      </div>
+      <div class="separator"></div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key">JetBrains Mono</span>
+        </div>
+        <span class="desc">Font &middot; 15pt</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key">0.9</span>
+        </div>
+        <span class="desc">Background opacity</span>
+      </div>
+      <div class="binding">
+        <div class="keys">
+          <span class="key">block</span>
+        </div>
+        <span class="desc">Cursor shape</span>
+      </div>
+    </div>
+    <div class="note">All keys have Cyrillic (ЙЦУКЕН) duplicates</div>
+  </div>
+
+</div>
+
+<p class="prompt">cat ~/.config/kitty/kitty.conf</p>
+
+</body>
+</html>
